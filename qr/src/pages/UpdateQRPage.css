@@ -1,0 +1,613 @@
+.update-qr-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    padding: 20px;
+}
+
+.update-qr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    gap: 20px;
+}
+
+.update-qr-header h2 {
+    color: #fff;
+    font-size: 24px;
+    margin: 0;
+    flex: 1;
+    text-align: center;
+}
+
+.step-indicator {
+    background: linear-gradient(135deg, #7c5cfc, #5a3de8);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.back-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.update-qr-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.update-step {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 40px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.step-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.step-header h3 {
+    color: #fff;
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+.step-header p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Warning Box */
+.warning-box {
+    display: flex;
+    gap: 12px;
+    background: rgba(255, 152, 0, 0.1);
+    border: 1px solid rgba(255, 152, 0, 0.3);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 30px;
+}
+
+.warning-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.warning-title {
+    color: #ffb74d;
+    font-weight: 600;
+    margin: 0 0 4px;
+    font-size: 14px;
+}
+
+.warning-text {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Reason Section */
+.reason-section {
+    margin-bottom: 30px;
+}
+
+.section-label {
+    display: block;
+    color: #fff;
+    font-weight: 600;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.reason-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.reason-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    padding: 12px;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.3s ease;
+}
+
+.reason-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.reason-btn.selected {
+    background: rgba(124, 92, 252, 0.15);
+    border-color: rgba(124, 92, 252, 0.5);
+    color: #fff;
+}
+
+.reason-radio {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    font-size: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.reason-btn.selected .reason-radio {
+    background: linear-gradient(135deg, #7c5cfc, #5a3de8);
+    border-color: rgba(124, 92, 252, 0.5);
+    color: #fff;
+}
+
+.reason-text {
+    flex: 1;
+    text-align: left;
+}
+
+/* Buttons */
+.generate-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #43a047, #2e7d32);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.generate-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(67, 160, 71, 0.3);
+}
+
+.generate-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* QR Display */
+.qr-display-box {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.qr-display {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    padding: 20px;
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.qr-image {
+    width: 250px;
+    height: 250px;
+    border-radius: 8px;
+}
+
+.qr-display-text {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    margin: 0;
+}
+
+/* Hashed QR Box */
+.hashed-qr-box {
+    background: rgba(123, 31, 162, 0.1);
+    border: 1px solid rgba(123, 31, 162, 0.3);
+    border-radius: 10px;
+    padding: 12px;
+    margin: 20px 0;
+}
+
+.hash-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.hash-code {
+    display: block;
+    background: rgba(0, 0, 0, 0.3);
+    color: #69f0ae;
+    padding: 8px;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    word-break: break-all;
+    text-align: center;
+    letter-spacing: 1px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+.hash-info {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 10px;
+    margin: 0;
+    text-align: center;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.action-btn.primary {
+    background: linear-gradient(135deg, #43a047, #2e7d32);
+    color: #fff;
+}
+
+.action-btn.primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(67, 160, 71, 0.3);
+}
+
+.action-btn.secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.action-btn.secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Completion Box */
+.completion-box {
+    text-align: center;
+}
+
+.completion-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    animation: scaleIn 0.5s ease;
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+.completion-box h3 {
+    color: #fff;
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+.completion-box>p {
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0 0 20px;
+}
+
+.completion-details {
+    background: rgba(67, 160, 71, 0.1);
+    border: 1px solid rgba(67, 160, 71, 0.3);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 20px 0;
+    text-align: left;
+}
+
+.completion-details p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 13px;
+    margin: 6px 0;
+}
+
+.completion-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #7c5cfc, #5a3de8);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+}
+
+.completion-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(124, 92, 252, 0.3);
+}
+
+/* Progress Bar */
+.progress-bar {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    margin-top: 30px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #43a047, #69f0ae);
+    transition: width 0.5s ease;
+}
+
+/* Messages */
+.error-message {
+    display: flex;
+    gap: 12px;
+    background: rgba(211, 47, 47, 0.1);
+    border: 1px solid rgba(211, 47, 47, 0.3);
+    color: #ef5350;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.success-message {
+    display: flex;
+    gap: 12px;
+    background: rgba(67, 160, 71, 0.1);
+    border: 1px solid rgba(67, 160, 71, 0.3);
+    color: #69f0ae;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+/* ===== Added styles to support the updated "ask details first" UI ===== */
+
+.update-qr-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 620px;
+    margin: 0 auto;
+    animation: fadeIn 0.3s ease;
+}
+
+.update-qr-card h3 {
+    color: #fff;
+    font-size: 20px;
+    margin: 0 0 16px;
+    text-align: center;
+}
+
+.update-qr-form {
+    margin-top: 18px;
+    display: grid;
+    gap: 10px;
+}
+
+.update-qr-form label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.update-qr-form select,
+.update-qr-form input {
+    width: 100%;
+    padding: 12px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    outline: none;
+}
+
+.update-qr-form select:focus,
+.update-qr-form input:focus {
+    border-color: rgba(124, 92, 252, 0.65);
+    box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.18);
+}
+
+.update-qr-actions {
+    margin-top: 18px;
+    display: flex;
+    gap: 12px;
+}
+
+.primary-btn,
+.secondary-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.primary-btn {
+    border: none;
+    color: #fff;
+    background: linear-gradient(135deg, #43a047, #2e7d32);
+}
+
+.primary-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(67, 160, 71, 0.3);
+}
+
+.secondary-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.secondary-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.primary-btn:disabled,
+.secondary-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* reuse the RechargePage-esque detail row visuals */
+.detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 8px 0;
+}
+
+.detail-label {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.detail-value {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* Message boxes for the new component */
+.update-qr-error {
+    max-width: 620px;
+    margin: 0 auto 16px;
+    background: rgba(211, 47, 47, 0.12);
+    border: 1px solid rgba(211, 47, 47, 0.28);
+    color: #ef5350;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.update-qr-success {
+    max-width: 620px;
+    margin: 0 auto 16px;
+    background: rgba(67, 160, 71, 0.12);
+    border: 1px solid rgba(67, 160, 71, 0.28);
+    color: #69f0ae;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+/* Small-screen tweaks */
+@media (max-width: 600px) {
+    .update-qr-header {
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .update-qr-header h2 {
+        font-size: 20px;
+    }
+
+    .update-step {
+        padding: 20px;
+    }
+
+    .qr-image {
+        width: 200px;
+        height: 200px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .update-qr-card {
+        padding: 18px;
+    }
+
+    .update-qr-actions {
+        flex-direction: column;
+    }
+
+    .detail-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .detail-value {
+        text-align: left;
+        width: 100%;
+        word-break: break-word;
+    }
+}
