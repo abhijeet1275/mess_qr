@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Html5QrcodeScanner } from 'html5-qrcode'
 import { useOrderQueue } from '../context/OrderQueueContext'
+import { API_ENDPOINTS } from '../config/api'
 import './ExtraMessingPage.css'
 
 function ExtraMessingPage({ onBack }) {
@@ -13,7 +14,6 @@ function ExtraMessingPage({ onBack }) {
     const [showMiscInput, setShowMiscInput] = useState(false)
     const [miscPrice, setMiscPrice] = useState('')
 
-    // Get global queue context
     const { orderQueue, addToQueue } = useOrderQueue()
 
     const scannerRef = useRef(null)
@@ -29,24 +29,17 @@ function ExtraMessingPage({ onBack }) {
 
     const stopCamera = useCallback(() => {
         if (scannerRef.current) {
-            try {
-                scannerRef.current.clear()
-            } catch (e) { }
+            try { scannerRef.current.clear() } catch (e) { }
             scannerRef.current = null
         }
-
         document.querySelectorAll('video').forEach(video => {
             if (video.srcObject) {
                 video.srcObject.getTracks().forEach(track => track.stop())
                 video.srcObject = null
             }
         })
-
         const readerEl = document.getElementById('extra-messing-qr-reader')
-        if (readerEl) {
-            readerEl.innerHTML = ''
-        }
-
+        if (readerEl) readerEl.innerHTML = ''
         isInitialized.current = false
     }, [])
 
@@ -56,7 +49,6 @@ function ExtraMessingPage({ onBack }) {
 
         const readerEl = document.getElementById('extra-messing-qr-reader')
         if (!readerEl) return
-
         readerEl.innerHTML = ''
 
         const scanner = new Html5QrcodeScanner('extra-messing-qr-reader', {
@@ -75,17 +67,12 @@ function ExtraMessingPage({ onBack }) {
             },
             () => { }
         )
-
         scannerRef.current = scanner
     }, [])
 
     useEffect(() => {
         stopCamera()
-
-        const timeout = setTimeout(() => {
-            initScanner()
-        }, 200)
-
+        const timeout = setTimeout(() => initScanner(), 200)
         return () => {
             clearTimeout(timeout)
             stopCamera()
@@ -98,25 +85,43 @@ function ExtraMessingPage({ onBack }) {
         setStudent(null)
 
         try {
-            const parsed = JSON.parse(qrText)
-            const uniqueId = parsed.id
+            // 1. Extract ID safely
+            let uniqueId = qrText
+            try {
+                const parsed = JSON.parse(qrText)
+                if (parsed && typeof parsed === 'object') {
+                    uniqueId = parsed.id || parsed.uniqueId || qrText
+                }
+            } catch (e) {
+                console.log("QR is plain text, continuing...")
+            }
 
-            const response = await fetch('http://localhost:3001/api/get-student', {
+            // 2. Fetch from API
+            const endpoint = API_ENDPOINTS?.GET_STUDENT || 'http://localhost:3001/api/get-student'
+            console.log("Calling Endpoint:", endpoint)
+
+            const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ uniqueId }),
             })
 
+            // 3. Handle strict HTTP errors
+            if (!response.ok) {
+                throw new Error(`HTTP Error ${response.status}: Failed to reach API.`)
+            }
+
             const data = await response.json()
 
-            if (data.success) {
-                setStudent(data.student)
+            // 4. Set state
+            if (data.success && data.student) {
+                setStudent({ ...data.student, uniqueId: uniqueId })
             } else {
-                setError(data.message || 'Student not found.')
+                setError(data.message || 'Student not found in the database.')
             }
         } catch (err) {
-            console.error(err)
-            setError('Invalid QR code format.')
+            console.error("Fetch Error:", err)
+            setError(`Network Error: ${err.message}. Check API configuration.`)
         } finally {
             setLoading(false)
         }
@@ -124,9 +129,8 @@ function ExtraMessingPage({ onBack }) {
 
     const handleMealSelect = async (meal) => {
         if (!student) return
-
         if (student.balance < meal.price) {
-            setError(`Insufficient balance! Need ₹${meal.price}, Available: ₹${student.balance}. Please recharge.`)
+            setError(`Insufficient balance! Need ₹${meal.price}, Available: ₹${student.balance}.`)
             return
         }
 
@@ -135,7 +139,8 @@ function ExtraMessingPage({ onBack }) {
         setSuccess('')
 
         try {
-            const response = await fetch('http://localhost:3001/api/verify-student', {
+            const endpoint = API_ENDPOINTS?.VERIFY_STUDENT || 'http://localhost:3001/api/verify-student'
+            const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -144,27 +149,25 @@ function ExtraMessingPage({ onBack }) {
                 }),
             })
 
+            if (!response.ok) throw new Error(`HTTP Error ${response.status}`)
+
             const data = await response.json()
 
-            if (data.valid) {
-                // Add to global queue
+            if (data.valid || data.success) {
                 addToQueue({
-                    name: student.name,
-                    roll: student.roll,
+                    name: student.name || student.studentName,
+                    roll: student.roll || student.rollNumber,
                     items: [meal.name],
                 })
-
-                setSuccess(`✅ ${meal.name} ordered! ₹${meal.price} deducted. Remaining balance: ₹${data.student.balance}`)
-                setStudent(data.student)
-                setTimeout(() => {
-                    handleScanAgain()
-                }, 3000)
+                const newBalance = data.student?.balance !== undefined ? data.student.balance : (student.balance - meal.price)
+                setSuccess(`✅ ${meal.name} ordered! ₹${meal.price} deducted.`)
+                setStudent({ ...student, balance: newBalance })
+                setTimeout(() => handleScanAgain(), 3000)
             } else {
                 setError(data.message || 'Transaction failed.')
             }
         } catch (err) {
-            console.error(err)
-            setError('Server error. Is the server running?')
+            setError(`Network Error: ${err.message}`)
         } finally {
             setProcessing(false)
         }
@@ -178,9 +181,8 @@ function ExtraMessingPage({ onBack }) {
         }
 
         const price = parseFloat(miscPrice)
-
         if (student.balance < price) {
-            setError(`Insufficient balance! Need ₹${price}, Available: ₹${student.balance}. Please recharge.`)
+            setError(`Insufficient balance! Need ₹${price}, Available: ₹${student.balance}.`)
             return
         }
 
@@ -189,7 +191,8 @@ function ExtraMessingPage({ onBack }) {
         setSuccess('')
 
         try {
-            const response = await fetch('http://localhost:3001/api/verify-student', {
+            const endpoint = API_ENDPOINTS?.VERIFY_STUDENT || 'http://localhost:3001/api/verify-student'
+            const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -198,29 +201,27 @@ function ExtraMessingPage({ onBack }) {
                 }),
             })
 
+            if (!response.ok) throw new Error(`HTTP Error ${response.status}`)
+
             const data = await response.json()
 
-            if (data.valid) {
-                // Add to global queue
+            if (data.valid || data.success) {
                 addToQueue({
-                    name: student.name,
-                    roll: student.roll,
+                    name: student.name || student.studentName,
+                    roll: student.roll || student.rollNumber,
                     items: [`Miscellaneous (₹${price})`],
                 })
-
-                setSuccess(`✅ Order placed! ₹${price} deducted. Remaining balance: ₹${data.student.balance}`)
-                setStudent(data.student)
+                const newBalance = data.student?.balance !== undefined ? data.student.balance : (student.balance - price)
+                setSuccess(`✅ Order placed! ₹${price} deducted.`)
+                setStudent({ ...student, balance: newBalance })
                 setMiscPrice('')
                 setShowMiscInput(false)
-                setTimeout(() => {
-                    handleScanAgain()
-                }, 3000)
+                setTimeout(() => handleScanAgain(), 3000)
             } else {
                 setError(data.message || 'Transaction failed.')
             }
         } catch (err) {
-            console.error(err)
-            setError('Server error. Is the server running?')
+            setError(`Network Error: ${err.message}`)
         } finally {
             setProcessing(false)
         }
@@ -234,10 +235,7 @@ function ExtraMessingPage({ onBack }) {
         setSuccess('')
         setShowMiscInput(false)
         setMiscPrice('')
-
-        setTimeout(() => {
-            initScanner()
-        }, 200)
+        setTimeout(() => initScanner(), 200)
     }
 
     const handleBack = () => {
@@ -257,15 +255,11 @@ function ExtraMessingPage({ onBack }) {
                 <div className="extra-messing-topbar">
                     <button className="back-btn" onClick={handleBack}>← Back</button>
                     <h2>🏠 Extra Messing</h2>
-                    <div className="queue-badge">
-                        📋 Queue: {orderQueue.length}
-                    </div>
+                    <div className="queue-badge">📋 Queue: {orderQueue.length}</div>
                 </div>
 
                 <div className="main-content-with-queue">
-                    {/* Left Side - Scanner & Meals */}
                     <div className="main-content">
-                        {/* Scanner Section */}
                         {!scanResult && (
                             <div className="scanner-section">
                                 <div className="scanner-header">
@@ -277,7 +271,6 @@ function ExtraMessingPage({ onBack }) {
                             </div>
                         )}
 
-                        {/* Loading */}
                         {loading && (
                             <div className="loading-section">
                                 <div className="spinner"></div>
@@ -285,18 +278,14 @@ function ExtraMessingPage({ onBack }) {
                             </div>
                         )}
 
-                        {/* Error */}
                         {error && (
                             <div className="error-message">
                                 <span>⚠️</span>
                                 <span>{error}</span>
-                                <button onClick={handleScanAgain} className="scan-again-btn">
-                                    🔄 Scan Again
-                                </button>
+                                <button onClick={handleScanAgain} className="scan-again-btn">🔄 Scan Again</button>
                             </div>
                         )}
 
-                        {/* Success */}
                         {success && (
                             <div className="success-message">
                                 <span>✅</span>
@@ -304,18 +293,16 @@ function ExtraMessingPage({ onBack }) {
                             </div>
                         )}
 
-                        {/* Student Info & Meal Selection */}
                         {student && !error && !success && (
                             <div className="student-meal-section">
                                 <div className="student-info-card">
                                     <div className="student-info-header">
                                         <div className="student-avatar">👤</div>
                                         <div>
-                                            <h3>{student.name}</h3>
-                                            <p>{student.roll}</p>
+                                            <h3>{student.name || student.studentName}</h3>
+                                            <p>{student.roll || student.rollNumber}</p>
                                         </div>
                                     </div>
-
                                     <div className="balance-display">
                                         <span>Current Balance</span>
                                         <span className={`balance-amount ${student.balance < 50 ? 'low' : ''}`}>
@@ -338,13 +325,10 @@ function ExtraMessingPage({ onBack }) {
                                                 <div className="meal-emoji">{meal.emoji}</div>
                                                 <div className="meal-name">{meal.name}</div>
                                                 <div className="meal-price">₹{meal.price}</div>
-                                                {student.balance < meal.price && (
-                                                    <div className="insufficient-badge">❌ Low Balance</div>
-                                                )}
+                                                {student.balance < meal.price && <div className="insufficient-badge">❌ Low Balance</div>}
                                             </button>
                                         ))}
 
-                                        {/* Miscellaneous Option */}
                                         <button
                                             className="meal-card miscellaneous"
                                             onClick={() => setShowMiscInput(!showMiscInput)}
@@ -356,7 +340,6 @@ function ExtraMessingPage({ onBack }) {
                                         </button>
                                     </div>
 
-                                    {/* Miscellaneous Price Input */}
                                     {showMiscInput && (
                                         <div className="misc-input-section">
                                             <div className="misc-input-group">
@@ -367,7 +350,6 @@ function ExtraMessingPage({ onBack }) {
                                                         type="number"
                                                         min="1"
                                                         max="500"
-                                                        placeholder="Enter amount"
                                                         value={miscPrice}
                                                         onChange={(e) => setMiscPrice(e.target.value)}
                                                     />
@@ -383,25 +365,18 @@ function ExtraMessingPage({ onBack }) {
                                         </div>
                                     )}
                                 </div>
-
-                                <button
-                                    className="scan-again-btn-large"
-                                    onClick={handleScanAgain}
-                                    disabled={processing}
-                                >
+                                <button className="scan-again-btn-large" onClick={handleScanAgain} disabled={processing}>
                                     🔄 Scan Another Student
                                 </button>
                             </div>
                         )}
                     </div>
 
-                    {/* Right Side - Order Queue */}
                     <div className="order-queue-section">
                         <div className="queue-header">
                             <h3>📋 Order Queue</h3>
                             <span className="queue-count">{orderQueue.length}</span>
                         </div>
-
                         <div className="queue-list">
                             {orderQueue.length === 0 ? (
                                 <div className="queue-empty">
@@ -413,9 +388,7 @@ function ExtraMessingPage({ onBack }) {
                                     <div key={order.id} className="queue-item">
                                         <div className="queue-item-header">
                                             <div className="queue-number">#{index + 1}</div>
-                                            <div className="queue-timer" style={{
-                                                color: order.timeRemaining <= 30 ? '#ff6b6b' : '#69f0ae'
-                                            }}>
+                                            <div className="queue-timer" style={{ color: order.timeRemaining <= 30 ? '#ff6b6b' : '#69f0ae' }}>
                                                 ⏱ {formatTime(order.timeRemaining)}
                                             </div>
                                         </div>
@@ -425,19 +398,14 @@ function ExtraMessingPage({ onBack }) {
                                         </div>
                                         <div className="queue-items">
                                             {order.items.map((item, idx) => (
-                                                <span key={idx} className="queue-item-tag">
-                                                    {item}
-                                                </span>
+                                                <span key={idx} className="queue-item-tag">{item}</span>
                                             ))}
                                         </div>
                                         <div className="queue-time">
                                             {order.timestamp.toLocaleTimeString('en-IN')}
                                         </div>
                                         <div className={`queue-progress-bar ${order.timeRemaining <= 30 ? 'warning' : ''}`}>
-                                            <div
-                                                className="progress-fill"
-                                                style={{ width: `${(order.timeRemaining / 120) * 100}%` }}
-                                            ></div>
+                                            <div className="progress-fill" style={{ width: `${(order.timeRemaining / 120) * 100}%` }}></div>
                                         </div>
                                     </div>
                                 ))
