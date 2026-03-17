@@ -35,34 +35,54 @@ function App() {
 
   return (
     <OrderQueueProvider>
-      <>
-        {page === 'login' && <LoginPage onLogin={handleLogin} />}
-        {page === 'mealType' && (
-          <MealTypePage
-            user={user}
-            onSelect={handleMealSelect}
-            onLogout={handleLogout}
-            onRecharge={() => setPage('recharge')}
-            onUpdateQR={() => setPage('update-qr')}
-          />
-        )}
-        {page === 'extra-messing' && (
-          <ExtraMessingPage onBack={() => setPage('mealType')} />
-        )}
-        {page === 'scanner' && (
-          <ScannerPage
-            user={user}
-            mealType={mealType}
-            onBack={() => setPage('mealType')}
-          />
-        )}
-        {page === 'recharge' && (
-          <RechargePage onBack={() => setPage('mealType')} />
-        )}
-        {page === 'update-qr' && (
-          <UpdateQRPage user={user} onBack={() => setPage('mealType')} />
-        )}
-      </>
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <div style={{ flex: 1 }}>
+          {page === 'login' && <LoginPage onLogin={handleLogin} />}
+          {page === 'mealType' && (
+            <MealTypePage
+              user={user}
+              onSelect={handleMealSelect}
+              onLogout={handleLogout}
+              onRecharge={() => setPage('recharge')}
+              onUpdateQR={() => setPage('update-qr')}
+            />
+          )}
+          {page === 'extra-messing' && (
+            <ExtraMessingPage onBack={() => setPage('mealType')} />
+          )}
+          {page === 'scanner' && (
+            <ScannerPage
+              user={user}
+              mealType={mealType}
+              onBack={() => setPage('mealType')}
+            />
+          )}
+          {page === 'recharge' && (
+            <RechargePage onBack={() => setPage('mealType')} />
+          )}
+          {page === 'update-qr' && (
+            <UpdateQRPage user={user} onBack={() => setPage('mealType')} />
+          )}
+        </div>
+
+        {/* Footer Section */}
+        <footer style={{
+          textAlign: 'center',
+          padding: '1.5rem',
+          color: '#666',
+          fontSize: '0.85rem',
+          backgroundColor: '#f8f9fa',
+          borderTop: '1px solid #eaeaea',
+          marginTop: 'auto'
+        }}>
+          <p style={{ margin: '0 0 0.4rem 0', fontWeight: 'bold' }}>
+            &copy; {new Date().getFullYear()} Mess QR Management System
+          </p>
+          <p style={{ margin: '0' }}>
+            Developed by: Abhijeet Kumar, 2023MT10428 | Kushagrah Jain, 2023ME10403
+          </p>
+        </footer>
+      </div>
     </OrderQueueProvider>
   )
 }
